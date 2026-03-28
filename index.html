@@ -5,25 +5,40 @@
 
   <style>
     body {
-      font-family: Arial;
-      background: #0f172a;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #020617, #0f172a);
       color: white;
       text-align: center;
+      margin: 0;
+    }
+
+    .header {
+      padding: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #3b82f6;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 5px;
     }
 
     .box {
       background: #1e293b;
-      padding: 20px;
-      margin: 50px auto;
+      padding: 25px;
+      margin: 40px auto;
       width: 420px;
-      border-radius: 10px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
 
     input, button {
       width: 100%;
       padding: 12px;
       margin: 10px 0;
-      border-radius: 6px;
+      border-radius: 8px;
       border: none;
     }
 
@@ -31,6 +46,7 @@
       background: #3b82f6;
       color: white;
       cursor: pointer;
+      font-weight: bold;
     }
 
     button:hover {
@@ -39,12 +55,10 @@
 
     .result {
       margin-top: 20px;
-      text-align: left;
       background: #020617;
       padding: 12px;
       border-radius: 6px;
-      white-space: pre-wrap;
-      font-size: 14px;
+      font-size: 13px;
       overflow-x: auto;
     }
 
@@ -63,13 +77,32 @@
     th {
       background: #1e293b;
     }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .safe { background: #065f46; color: #10b981; }
+    .risky { background: #78350f; color: #f59e0b; }
+    .danger { background: #7f1d1d; color: #ef4444; }
+
+    .loader {
+      font-size: 12px;
+      color: #94a3b8;
+    }
   </style>
 </head>
 
 <body>
 
+<div class="header">
+  ScaleUp Email Verifier
+  <div class="sub">Clean your leads. Improve deliverability.</div>
+</div>
+
 <div class="box">
-  <h2>Email Verifier</h2>
 
   <input type="email" id="email" placeholder="Enter single email..." />
   <button onclick="verifyEmail()">Verify One</button>
@@ -101,7 +134,7 @@ async function verifyEmail() {
     return;
   }
 
-  resultBox.innerText = "⏳ Checking...";
+  resultBox.innerHTML = '<div class="loader">⏳ Verifying email...</div>';
 
   try {
     const res = await fetch(API_URL, {
@@ -129,7 +162,7 @@ async function verifyBulk() {
     return;
   }
 
-  resultBox.innerText = "⏳ Reading file...";
+  resultBox.innerHTML = '<div class="loader">⏳ Processing bulk emails...</div>';
 
   try {
     let emails = [];
@@ -176,7 +209,7 @@ async function verifyBulk() {
     for (let i = 0; i < emails.length; i++) {
       const email = emails[i];
 
-      resultBox.innerText = `⏳ Verifying ${i + 1}/${emails.length}...`;
+      resultBox.innerHTML = `<div class="loader">⏳ Verifying ${i + 1}/${emails.length}</div>`;
 
       try {
         const res = await fetch(API_URL, {
@@ -196,7 +229,6 @@ async function verifyBulk() {
         });
       }
 
-      // 🔥 RATE LIMIT FIX
       await new Promise(resolve => setTimeout(resolve, 200));
     }
 
@@ -224,16 +256,16 @@ function displayTable(results) {
   `;
 
   results.forEach(r => {
-    let color = "white";
+    let badgeClass = "";
 
-    if (r.status === "SAFE") color = "lightgreen";
-    if (r.status === "RISKY") color = "orange";
-    if (r.status === "DANGEROUS") color = "red";
+    if (r.status === "SAFE") badgeClass = "badge safe";
+    if (r.status === "RISKY") badgeClass = "badge risky";
+    if (r.status === "DANGEROUS") badgeClass = "badge danger";
 
     table += `
       <tr>
         <td>${r.email}</td>
-        <td style="color:${color}; font-weight:bold;">${r.status}</td>
+        <td><span class="${badgeClass}">${r.status}</span></td>
         <td>${r.score}</td>
       </tr>
     `;
