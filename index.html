@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>LaunchReady — Email List Cleaner for Coaches</title>
+  <title>LaunchReady — Free Email List Cleaner for Coaches</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -14,7 +14,6 @@
       min-height: 100vh;
     }
 
-    /* ── TOP NAV ── */
     .nav {
       background: #ffffff;
       border-bottom: 1px solid #e2e8f0;
@@ -23,24 +22,14 @@
       align-items: center;
       justify-content: space-between;
     }
-    .nav-brand {
-      font-size: 15px;
-      font-weight: 600;
-      color: #0f172a;
-      text-decoration: none;
-    }
+    .nav-brand { font-size: 15px; font-weight: 600; color: #0f172a; text-decoration: none; }
     .nav-brand span { color: #2563eb; }
-    .nav-link {
-      font-size: 13px;
-      color: #64748b;
-      text-decoration: none;
-    }
+    .nav-link { font-size: 13px; color: #64748b; text-decoration: none; }
     .nav-link:hover { color: #2563eb; }
 
-    /* ── HERO ── */
     .hero {
       text-align: center;
-      padding: 56px 24px 40px;
+      padding: 56px 24px 32px;
       max-width: 640px;
       margin: 0 auto;
     }
@@ -75,31 +64,39 @@
       gap: 32px;
       flex-wrap: wrap;
     }
-    .hero-stat {
-      text-align: center;
-    }
-    .hero-stat strong {
-      display: block;
-      font-size: 22px;
-      font-weight: 700;
-      color: #2563eb;
-    }
-    .hero-stat span {
-      font-size: 12px;
-      color: #64748b;
-    }
+    .hero-stat { text-align: center; }
+    .hero-stat strong { display: block; font-size: 22px; font-weight: 700; color: #2563eb; }
+    .hero-stat span { font-size: 12px; color: #64748b; }
 
-    /* ── MAIN CARD ── */
+    .proof-bar {
+      max-width: 520px;
+      margin: 28px auto 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .proof-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .proof-text { font-size: 13px; color: #374151; line-height: 1.5; }
+    .proof-text strong { color: #0f172a; font-weight: 600; }
+    .proof-text span { color: #64748b; font-size: 12px; display: block; margin-top: 2px; }
+
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 16px;
       padding: 32px;
       max-width: 520px;
-      margin: 0 auto 32px;
+      margin: 24px auto 0;
     }
 
-    /* ── TABS ── */
     .tabs {
       display: flex;
       background: #f1f5f9;
@@ -126,11 +123,9 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
-    /* ── PANELS ── */
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* ── FREE LIMIT BADGE ── */
     .limit-notice {
       display: flex;
       align-items: center;
@@ -143,15 +138,16 @@
       font-size: 13px;
     }
     .limit-notice span { color: #1e40af; }
-    .limit-notice a {
-      color: #2563eb;
-      font-weight: 600;
-      text-decoration: none;
-      font-size: 12px;
-    }
+    .limit-notice a { color: #2563eb; font-weight: 600; text-decoration: none; font-size: 12px; }
     .limit-notice a:hover { text-decoration: underline; }
 
-    /* ── INPUTS ── */
+    .usage-counter {
+      font-size: 13px;
+      margin-bottom: 12px;
+      padding: 8px 0;
+      min-height: 28px;
+    }
+
     .field-label {
       font-size: 13px;
       font-weight: 500;
@@ -173,12 +169,8 @@
       transition: border 0.15s;
     }
     input[type="email"]:focus,
-    input[type="file"]:focus {
-      border-color: #2563eb;
-      background: #fff;
-    }
+    input[type="file"]:focus { border-color: #2563eb; background: #fff; }
 
-    /* ── BUTTONS ── */
     .btn-primary {
       width: 100%;
       padding: 13px;
@@ -192,10 +184,7 @@
       transition: background 0.15s;
     }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-primary:disabled {
-      background: #93c5fd;
-      cursor: not-allowed;
-    }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
 
     .btn-secondary {
       width: 100%;
@@ -212,7 +201,6 @@
     }
     .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
 
-    /* ── STATUS ── */
     .status {
       font-size: 13px;
       color: #64748b;
@@ -221,22 +209,14 @@
       min-height: 24px;
     }
 
-    /* ── RESULTS ── */
     .results-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
     }
-    .results-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #0f172a;
-    }
-    .results-count {
-      font-size: 12px;
-      color: #64748b;
-    }
+    .results-title { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .results-count { font-size: 12px; color: #64748b; }
 
     .result-table-wrap {
       border: 1px solid #e2e8f0;
@@ -244,12 +224,7 @@
       overflow: hidden;
       margin-bottom: 16px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      table-layout: fixed;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
     th {
       background: #f8fafc;
       padding: 9px 12px;
@@ -269,17 +244,11 @@
     }
     tr:last-child td { border-bottom: none; }
 
-    .badge {
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .badge.safe    { background: #dcfce7; color: #166534; }
-    .badge.risky   { background: #fef9c3; color: #854d0e; }
-    .badge.danger  { background: #fee2e2; color: #991b1b; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .badge.safe   { background: #dcfce7; color: #166534; }
+    .badge.risky  { background: #fef9c3; color: #854d0e; }
+    .badge.danger { background: #fee2e2; color: #991b1b; }
 
-    /* ── DOWNLOAD BUTTONS ── */
     .download-row {
       display: grid;
       grid-template-columns: minmax(0,1fr) minmax(0,1fr);
@@ -287,29 +256,18 @@
       margin-bottom: 16px;
     }
 
-    /* ── UPGRADE CTA ── */
     .upgrade-box {
       display: none;
-      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
-      border: 1px solid #bfdbfe;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
       border-radius: 12px;
       padding: 20px;
       text-align: center;
       margin-top: 8px;
     }
     .upgrade-box.visible { display: block; }
-    .upgrade-box h3 {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
-    .upgrade-box p {
-      font-size: 13px;
-      color: #475569;
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
+    .upgrade-box h3 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .upgrade-box p { font-size: 13px; color: #475569; margin-bottom: 14px; line-height: 1.5; }
     .upgrade-box p strong { color: #dc2626; }
     .btn-upgrade {
       display: inline-block;
@@ -323,13 +281,50 @@
       transition: background 0.15s;
     }
     .btn-upgrade:hover { background: #1d4ed8; }
-    .upgrade-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 8px;
-    }
+    .upgrade-sub { font-size: 11px; color: #94a3b8; margin-top: 8px; }
 
-    /* ── MODAL ── */
+    .how {
+      max-width: 520px;
+      margin: 32px auto 0;
+      padding: 0 0 8px;
+    }
+    .how-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+    .how-step {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .how-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+    .how-step h4 { font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 5px; }
+    .how-step p  { font-size: 12px; color: #64748b; line-height: 1.5; }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -347,18 +342,8 @@
       width: 320px;
       text-align: center;
     }
-    .modal h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
-    .modal p {
-      font-size: 13px;
-      color: #64748b;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
+    .modal h3 { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .modal p  { font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.5; }
     .modal input {
       width: 100%;
       padding: 11px 14px;
@@ -369,29 +354,20 @@
       outline: none;
     }
     .modal input:focus { border-color: #2563eb; }
-    .modal-note {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 8px;
-    }
+    .modal-note { font-size: 11px; color: #94a3b8; margin-top: 8px; }
 
-    /* ── TRUST FOOTER ── */
     .trust-bar {
       text-align: center;
-      padding: 16px 24px 40px;
+      padding: 32px 24px 48px;
       font-size: 12px;
       color: #94a3b8;
     }
-    .trust-bar a {
-      color: #2563eb;
-      text-decoration: none;
-    }
+    .trust-bar a { color: #2563eb; text-decoration: none; }
     .trust-bar a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav class="nav">
   <a href="https://www.scaleupsalesfunnels.com" class="nav-brand" target="_blank">
     ScaleUp<span>Funnels</span>
@@ -401,7 +377,6 @@
   </a>
 </nav>
 
-<!-- HERO -->
 <div class="hero">
   <div class="hero-badge">Free Email List Cleaner for Coaches</div>
   <h1>Is your email list<br><span>killing your launches?</span></h1>
@@ -422,59 +397,69 @@
   </div>
 </div>
 
-<!-- MAIN CARD -->
+<!-- SOCIAL PROOF BAR -->
+<div class="proof-bar">
+  <svg class="proof-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="44" height="44" rx="10" fill="#f0fdf4"/>
+    <path d="M22 6 L36 12 L36 24 C36 33 22 40 22 40 C22 40 8 33 8 24 L8 12 Z"
+          fill="#16a34a" fill-opacity="0.15"
+          stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M16 22 L20 26 L28 17"
+          stroke="#16a34a" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="proof-text">
+    <strong>Built by ScaleUp Sales Funnels</strong>
+    <span>Used by 30+ coaches to protect their sender reputation and convert more leads before their launch.</span>
+  </div>
+</div>
+
 <div class="card">
 
-  <!-- TABS -->
   <div class="tabs">
     <button class="tab active" onclick="switchTab('single')">Single email</button>
     <button class="tab" onclick="switchTab('bulk')">Bulk upload</button>
   </div>
 
-  <!-- SINGLE PANEL -->
   <div class="panel active" id="panel-single">
     <label class="field-label">Enter an email address</label>
     <input type="email" id="email" placeholder="e.g. coach@example.com" />
+    <div id="usage-counter-single" class="usage-counter"></div>
     <button class="btn-primary" id="btn-single" onclick="verifyEmail()">Check this email</button>
     <div class="status" id="status-single"></div>
   </div>
 
-  <!-- BULK PANEL -->
   <div class="panel" id="panel-bulk">
     <div class="limit-notice">
       <span>Free plan: up to <strong>100 emails</strong></span>
-      <a href="YOUR_GUMROAD_LINK_HERE" target="_blank">Need 5,000? Get Pro — $27 →</a>
+      <a href="https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000" target="_blank">Need 5,000? Get Pro — $27 →</a>
     </div>
+    <div id="usage-counter" class="usage-counter"></div>
     <label class="field-label">Upload your list (.xlsx or .csv)</label>
     <input type="file" id="file" accept=".xlsx,.csv,.xls" />
     <button class="btn-primary" id="btn-bulk" onclick="verifyBulk()">Clean my list</button>
     <div class="status" id="status-bulk"></div>
   </div>
 
-  <!-- RESULTS AREA (hidden until results load) -->
   <div id="results-area" style="display:none; margin-top:24px; padding-top:20px; border-top:1px solid #f1f5f9;">
     <div class="results-header">
       <span class="results-title">Your results</span>
       <span class="results-count" id="results-count"></span>
     </div>
-
     <div class="result-table-wrap">
       <div id="result"></div>
     </div>
-
     <div class="download-row">
       <button class="btn-secondary" onclick="downloadCSV()">Download all results</button>
       <button class="btn-secondary" onclick="downloadSafeCSV()">Download safe only</button>
     </div>
-
-    <!-- UPGRADE CTA — appears after results -->
     <div class="upgrade-box" id="upgrade-box">
       <h3>Your list has risky addresses</h3>
       <p>
         <strong id="risky-count"></strong> of your emails are risky or dangerous —
-        that's money wasted on dead addresses and a threat to your sender reputation.
+        that's money wasted on dead addresses and a real threat to your sender reputation.
       </p>
-      <a href="YOUR_GUMROAD_LINK_HERE" class="btn-upgrade" target="_blank">
+      <a href="https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000" class="btn-upgrade" target="_blank">
         Clean your full list — $27 one-time →
       </a>
       <div class="upgrade-sub">Up to 5,000 emails · Results within 24 hours · One-time payment</div>
@@ -483,13 +468,34 @@
 
 </div>
 
-<!-- TRUST FOOTER -->
+<div class="how">
+  <div class="how-title">How it works</div>
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="how-num">1</div>
+      <h4>Upload your list</h4>
+      <p>Paste a single email or upload a CSV / Excel file of up to 100 addresses for free.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-num">2</div>
+      <h4>We check every address</h4>
+      <p>Each email is scored as Safe, Risky, or Dangerous based on real deliverability signals.</p>
+    </div>
+    <div class="how-step">
+      <div class="how-num">3</div>
+      <h4>Download your clean list</h4>
+      <p>Export only the safe addresses and re-import into your email platform — launch protected.</p>
+    </div>
+  </div>
+</div>
+
 <div class="trust-bar">
   Built by <a href="https://www.scaleupsalesfunnels.com" target="_blank">ScaleUp Sales Funnels</a>
   · Helping coaches build funnels that actually convert
+  <br style="margin-bottom:6px"/>
+  Questions? <a href="mailto:contact@scaleupsalesfunnels.com">contact@scaleupsalesfunnels.com</a>
 </div>
 
-<!-- EMAIL GATE MODAL -->
 <div class="modal-backdrop" id="leadModal">
   <div class="modal">
     <h3>One last step</h3>
@@ -502,50 +508,75 @@
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script>
-const API_URL  = "https://email-verifier-dkrb.onrender.com/verify";
-const LEAD_URL = "https://script.google.com/macros/s/AKfycbyFZQzzFBUdAWiMjHlOdpTfbPN5APEuR0_LcLUnumZVdrOtoJ5OoogpeqV-bRIupH22/exec";
+const API_URL    = "https://email-verifier-dkrb.onrender.com/verify";
+const LEAD_URL   = "https://script.google.com/macros/s/AKfycbyFZQzzFBUdAWiMjHlOdpTfbPN5APEuR0_LcLUnumZVdrOtoJ5OoogpeqV-bRIupH22/exec";
+const GUMROAD    = "https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000";
+const FREE_LIMIT = 100;
 
-let lastResults  = [];
+let lastResults   = [];
 let pendingResult = [];
-let originalRows = [];
-let headers      = [];
+let originalRows  = [];
+let headers       = [];
 
-// ── TAB SWITCHER ──
+function getUsage() {
+  return parseInt(localStorage.getItem('lr_usage') || '0');
+}
+function addUsage(n) {
+  localStorage.setItem('lr_usage', getUsage() + n);
+  renderCounter();
+}
+function renderCounter() {
+  const used      = getUsage();
+  const remaining = Math.max(0, FREE_LIMIT - used);
+  const bulk      = document.getElementById('usage-counter');
+  const single    = document.getElementById('usage-counter-single');
+  const limitHit  = remaining === 0;
+
+  const limitHTML = `<span style="color:#dc2626;font-weight:600">You've used all 100 free checks.</span> <a href="${GUMROAD}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none">Get Pro for $27 →</a>`;
+  const freeHTML  = `<span style="color:#475569">${remaining} of ${FREE_LIMIT} free checks remaining</span>`;
+
+  if (bulk)   bulk.innerHTML   = limitHit ? limitHTML : freeHTML;
+  if (single) single.innerHTML = limitHit ? limitHTML : freeHTML;
+
+  document.getElementById('btn-single').disabled = limitHit;
+  document.getElementById('btn-bulk').disabled   = limitHit;
+}
+
 function switchTab(tab) {
   document.querySelectorAll('.tab').forEach((t, i) => {
     t.classList.toggle('active', (i === 0 && tab === 'single') || (i === 1 && tab === 'bulk'));
   });
   document.getElementById('panel-single').classList.toggle('active', tab === 'single');
-  document.getElementById('panel-bulk').classList.toggle('active', tab === 'bulk');
+  document.getElementById('panel-bulk').classList.toggle('active',   tab === 'bulk');
   document.getElementById('results-area').style.display = 'none';
 }
 
-// ── SINGLE VERIFY ──
 async function verifyEmail() {
   const email  = document.getElementById('email').value.trim();
   const status = document.getElementById('status-single');
   const btn    = document.getElementById('btn-single');
 
   if (!email) { status.textContent = 'Please enter an email address.'; return; }
+  if (getUsage() >= FREE_LIMIT) { status.textContent = 'Free limit reached. Upgrade to Pro to check more emails.'; return; }
 
-  btn.disabled = true;
+  btn.disabled    = true;
   btn.textContent = 'Checking…';
   status.textContent = '';
 
   try {
     const res  = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
     const data = await res.json();
+    addUsage(1);
     pendingResult = [data];
     document.getElementById('leadModal').classList.add('open');
   } catch(e) {
     status.textContent = 'Something went wrong. Please try again.';
   }
 
-  btn.disabled = false;
+  btn.disabled    = false;
   btn.textContent = 'Check this email';
 }
 
-// ── BULK VERIFY ──
 async function verifyBulk() {
   const file   = document.getElementById('file').files[0];
   const status = document.getElementById('status-bulk');
@@ -553,7 +584,7 @@ async function verifyBulk() {
 
   if (!file) { status.textContent = 'Please select a file first.'; return; }
 
-  btn.disabled = true;
+  btn.disabled    = true;
   btn.textContent = 'Processing…';
   status.textContent = 'Reading your file…';
 
@@ -571,20 +602,33 @@ async function verifyBulk() {
       row
     })).filter(e => e.email);
 
-    if (!emails.length) { status.textContent = 'No email addresses found in your file.'; btn.disabled = false; btn.textContent = 'Clean my list'; return; }
+    if (!emails.length) {
+      status.textContent = 'No email addresses found in your file.';
+      btn.disabled = false; btn.textContent = 'Clean my list'; return;
+    }
 
-    status.textContent = `Checking ${emails.length} emails…`;
+    const remaining = FREE_LIMIT - getUsage();
+    if (remaining <= 0) {
+      status.textContent = 'Free limit reached. Upgrade to Pro to check more emails.';
+      btn.disabled = false; btn.textContent = 'Clean my list'; return;
+    }
+
+    const capped = emails.slice(0, remaining);
+    if (capped.length < emails.length) {
+      status.textContent = `Free plan: checking first ${capped.length} of ${emails.length} emails. Upgrade for the full list.`;
+    }
+
     const results = [];
-
-    for (let i = 0; i < emails.length; i++) {
-      const item = emails[i];
-      status.textContent = `Checking ${i + 1} of ${emails.length}…`;
+    for (let i = 0; i < capped.length; i++) {
+      const item = capped[i];
+      status.textContent = `Checking ${i + 1} of ${capped.length}…`;
       const res  = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: item.email }) });
       const data = await res.json();
       results.push({ ...data, row: item.row });
       await new Promise(r => setTimeout(r, 200));
     }
 
+    addUsage(capped.length);
     pendingResult = results;
     status.textContent = '';
     document.getElementById('leadModal').classList.add('open');
@@ -593,11 +637,10 @@ async function verifyBulk() {
     status.textContent = 'Failed to process file. Please check the format and try again.';
   }
 
-  btn.disabled = false;
+  btn.disabled    = false;
   btn.textContent = 'Clean my list';
 }
 
-// ── UNLOCK RESULTS ──
 async function unlockResults() {
   const userEmail = document.getElementById('userEmail').value.trim();
   const btn       = document.getElementById('unlockBtn');
@@ -605,8 +648,8 @@ async function unlockResults() {
 
   if (!emailRx.test(userEmail)) { alert('Please enter a valid email address.'); return; }
 
-  btn.disabled     = true;
-  btn.textContent  = 'Verifying…';
+  btn.disabled    = true;
+  btn.textContent = 'Verifying…';
 
   try {
     const res  = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: userEmail }) });
@@ -621,7 +664,11 @@ async function unlockResults() {
 
     await fetch(LEAD_URL, {
       method: 'POST',
-      body: JSON.stringify({ userEmail, type: pendingResult.length > 1 ? 'bulk' : 'single', checkedEmail: pendingResult.map(r => r.email).join(', ') })
+      body: JSON.stringify({
+        userEmail,
+        type: pendingResult.length > 1 ? 'bulk' : 'single',
+        checkedEmail: pendingResult.map(r => r.email).join(', ')
+      })
     });
 
     document.getElementById('leadModal').classList.remove('open');
@@ -635,7 +682,6 @@ async function unlockResults() {
   btn.textContent = 'Unlock my results';
 }
 
-// ── DISPLAY TABLE ──
 function displayTable(results) {
   lastResults = results;
 
@@ -662,14 +708,12 @@ function displayTable(results) {
 
   document.getElementById('results-area').style.display = 'block';
 
-  // Show upgrade CTA if there are risky/dangerous emails
   if (riskyCount > 0) {
     document.getElementById('risky-count').textContent = `${riskyCount} email${riskyCount !== 1 ? 's' : ''}`;
     document.getElementById('upgrade-box').classList.add('visible');
   }
 }
 
-// ── DOWNLOADS ──
 function downloadCSV() {
   if (!lastResults.length) return;
   let csv = 'Email,Status,Score\n';
@@ -687,11 +731,13 @@ function downloadSafeCSV() {
 }
 
 function triggerDownload(content, filename) {
-  const a   = document.createElement('a');
-  a.href    = URL.createObjectURL(new Blob([content]));
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(new Blob([content]));
   a.download = filename;
   a.click();
 }
+
+renderCounter();
 </script>
 </body>
 </html>
