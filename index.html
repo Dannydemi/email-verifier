@@ -165,17 +165,13 @@
       <div class="legend-item"><span class="badge remove">Remove</span> Will bounce</div>
     </div>
     <div class="result-table-wrap"><div id="result"></div></div>
-
     <div class="download-row">
       <div class="download-top">
         <button class="btn-secondary" onclick="downloadCSV()">Download all results</button>
         <button class="btn-secondary" onclick="downloadCleanCSV()">Download clean only</button>
       </div>
-      <button class="btn-secondary highlight" onclick="downloadCleanAndReviewCSV()">
-        Download clean + review results
-      </button>
+      <button class="btn-secondary highlight" onclick="downloadCleanAndReviewCSV()">Download clean + review results</button>
     </div>
-
     <div class="upgrade-box" id="upgrade-box">
       <h3>Your list needs attention</h3>
       <p><strong id="remove-count"></strong> addresses should be removed — and more may need review. Clean your full list of up to 5,000 addresses and protect your next launch.</p>
@@ -213,12 +209,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script>
-const API_URL      = "https://email-verifier-dkrb.onrender.com/verify";
-const ABSTRACT_KEY = "26350f7543764c299929a251f68e4e9f";
-const ABSTRACT_URL = "https://emailreputation.abstractapi.com/v1/";
-const LEAD_URL     = "https://script.google.com/macros/s/AKfycbyFZQzzFBUdAWiMjHlOdpTfbPN5APEuR0_LcLUnumZVdrOtoJ5OoogpeqV-bRIupH22/exec";
-const GUMROAD      = "https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000";
-const FREE_LIMIT   = 100;
+const API_URL    = "https://email-verifier-dkrb.onrender.com/verify";
+const DISIFY_URL = "https://www.disify.com/api/email/";
+const LEAD_URL   = "https://script.google.com/macros/s/AKfycbyFZQzzFBUdAWiMjHlOdpTfbPN5APEuR0_LcLUnumZVdrOtoJ5OoogpeqV-bRIupH22/exec";
+const GUMROAD    = "https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000";
+const FREE_LIMIT = 100;
 const OWNER_EMAILS = ["contact@scaleupsalesfunnels.com", "scaleupsalesfunnel@gmail.com"];
 
 let lastResults   = [];
@@ -233,37 +228,58 @@ function isOwner(email) {
   return OWNER_EMAILS.includes((email || "").toLowerCase().trim());
 }
 
-function getCombinedVerdict(apiResult, abstractResult) {
-  const score       = parseInt(apiResult.score || 0);
-  const apiStatus   = (apiResult.status || "").toUpperCase();
-  const delivStatus = abstractResult ? (abstractResult.email_deliverability?.status || "unknown") : "unknown";
-  const isDeliverable   = delivStatus === "deliverable";
-  const isUndeliverable = delivStatus === "undeliverable";
-
-  if (apiStatus === "SAFE" && score >= 70) {
-    if (isDeliverable)   return { label: "Clean",   cls: "clean",   guidance: "Safe to import — mailbox confirmed active" };
-    if (isUndeliverable) return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
-    return                      { label: "Review",  cls: "review",  guidance: "Likely fine — SMTP inconclusive, monitor bounces" };
-  }
-  if (apiStatus === "RISKY" || (score >= 40 && score < 70)) {
-    if (isDeliverable)   return { label: "Review",  cls: "review",  guidance: "Mailbox confirmed real — keep but watch bounce rate" };
-    if (isUndeliverable) return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
-    return                      { label: "Caution", cls: "caution", guidance: "Risk signals present — send carefully, remove if it bounces" };
-  }
-  if (isDeliverable)     return { label: "Caution", cls: "caution", guidance: "Mailbox exists but high risk signals — proceed with caution" };
-  return                        { label: "Remove",  cls: "remove",  guidance: "High risk and unconfirmed — remove from your list" };
-}
-
-async function checkAbstract(email) {
+// ── DISIFY CHECK — free, no key, no limits ──
+async function checkDisify(email) {
   try {
-    const url = `${ABSTRACT_URL}?api_key=${ABSTRACT_KEY}&email=${encodeURIComponent(email)}`;
-    const res = await fetch(url);
+    const res  = await fetch(DISIFY_URL + encodeURIComponent(email));
     if (!res.ok) return null;
     return await res.json();
   } catch(e) { return null; }
 }
 
+// ── COMBINED VERDICT using Disify ──
+function getCombinedVerdict(apiResult, disifyResult) {
+  const score      = parseInt(apiResult.score || 0);
+  const apiStatus  = (apiResult.status || "").toUpperCase();
+
+  // Disify fields: format (bool), dns (bool MX check), disposable (bool)
+  const hasDNS      = disifyResult ? (disifyResult.dns === true) : null;
+  const isDisposable = disifyResult ? (disifyResult.disposable === true) : false;
+  const dnsKnown    = disifyResult !== null;
+
+  // Disposable emails → always Remove regardless of score
+  if (isDisposable) {
+    return { label: "Remove", cls: "remove", guidance: "Disposable address — will not deliver reliably" };
+  }
+
+  if (apiStatus === "SAFE" && score >= 70) {
+    if (hasDNS === true)  return { label: "Clean",   cls: "clean",   guidance: "Safe to import — mailbox confirmed active" };
+    if (hasDNS === false) return { label: "Remove",  cls: "remove",  guidance: "No mail server found — will bounce" };
+    return                       { label: "Review",  cls: "review",  guidance: "Likely fine — DNS inconclusive, monitor bounces" };
+  }
+
+  if (apiStatus === "RISKY" || (score >= 40 && score < 70)) {
+    if (hasDNS === true)  return { label: "Review",  cls: "review",  guidance: "Mailbox DNS confirmed — keep but watch bounce rate" };
+    if (hasDNS === false) return { label: "Remove",  cls: "remove",  guidance: "No mail server found — will bounce" };
+    return                       { label: "Caution", cls: "caution", guidance: "Risk signals present — send carefully, remove if it bounces" };
+  }
+
+  // Score < 40 (previously DANGEROUS)
+  if (hasDNS === true)  return { label: "Caution", cls: "caution", guidance: "Mailbox exists but high risk signals — proceed with caution" };
+  return                       { label: "Remove",  cls: "remove",  guidance: "High risk and no mail server — remove from your list" };
+}
+
 function renderCounter() {
+  const email     = localStorage.getItem('lr_email') || "";
+  if (isOwner(email)) {
+    const bulk   = document.getElementById('usage-counter');
+    const single = document.getElementById('usage-counter-single');
+    if (bulk)   bulk.innerHTML   = `<span style="color:#16a34a;font-weight:600">Owner account — unlimited checks</span>`;
+    if (single) single.innerHTML = `<span style="color:#16a34a;font-weight:600">Owner account — unlimited checks</span>`;
+    document.getElementById('btn-single').disabled = false;
+    document.getElementById('btn-bulk').disabled   = false;
+    return;
+  }
   const remaining = Math.max(0, FREE_LIMIT - sessionUsage);
   const limitHit  = remaining === 0;
   const limitHTML = `<span style="color:#dc2626;font-weight:600">You've used all 100 free checks.</span> <a href="${GUMROAD}" target="_blank" style="color:#2563eb;font-weight:600;text-decoration:none">Get Pro for $27 →</a>`;
@@ -375,6 +391,7 @@ async function handleGate() {
       localStorage.setItem('lr_email', sessionEmail);
       localStorage.setItem('lr_usage', '0');
       closeGate();
+      renderCounter();
       await runVerification(pendingEmails, pendingType, userEmail, true);
       btn.disabled = false; btn.textContent = 'Continue →';
       return;
@@ -416,11 +433,11 @@ async function runVerification(emails, type, userEmail, ownerBypass) {
   for (let i = 0; i < capped.length; i++) {
     status.textContent = `Checking ${i + 1} of ${capped.length}…`;
     try {
-      const [apiRes, abstractRes] = await Promise.all([
+      const [apiRes, disifyRes] = await Promise.all([
         fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: capped[i].email }) }).then(r => r.json()),
-        checkAbstract(capped[i].email)
+        checkDisify(capped[i].email)
       ]);
-      const verdict = getCombinedVerdict(apiRes, abstractRes);
+      const verdict = getCombinedVerdict(apiRes, disifyRes);
       results.push({ email: capped[i].email, verdict, score: apiRes.score || 0, row: capped[i].row });
     } catch(e) {
       results.push({ email: capped[i].email, verdict: { label: 'Caution', cls: 'caution', guidance: 'Could not fully verify — proceed carefully' }, score: 0, row: capped[i].row });
@@ -473,9 +490,7 @@ function displayTable(results) {
 function downloadCSV() {
   if (!lastResults.length) return;
   let csv = 'Email,Status,Guidance,Score\n';
-  lastResults.forEach(r => {
-    csv += `"${r.email}","${r.verdict.label}","${r.verdict.guidance}",${r.score}\n`;
-  });
+  lastResults.forEach(r => { csv += `"${r.email}","${r.verdict.label}","${r.verdict.guidance}",${r.score}\n`; });
   triggerDownload(csv, 'all_results.csv');
 }
 
