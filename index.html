@@ -51,6 +51,8 @@
     .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
     .btn-secondary { width: 100%; padding: 10px; background: transparent; color: #374151; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; margin-top: 8px; }
     .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-secondary.highlight { border-color: #16a34a; color: #166534; background: #f0fdf4; }
+    .btn-secondary.highlight:hover { background: #dcfce7; }
     .status { font-size: 13px; color: #64748b; text-align: center; padding: 8px 0; min-height: 24px; }
     .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .results-title { font-size: 14px; font-weight: 600; color: #0f172a; }
@@ -67,7 +69,8 @@
     .badge.remove  { background: #fee2e2; color: #991b1b; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #64748b; }
-    .download-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-bottom: 16px; }
+    .download-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .download-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
     .upgrade-box { display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; text-align: center; margin-top: 8px; }
     .upgrade-box.visible { display: block; }
     .upgrade-box h3 { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
@@ -162,10 +165,17 @@
       <div class="legend-item"><span class="badge remove">Remove</span> Will bounce</div>
     </div>
     <div class="result-table-wrap"><div id="result"></div></div>
+
     <div class="download-row">
-      <button class="btn-secondary" onclick="downloadCSV()">Download all results</button>
-      <button class="btn-secondary" onclick="downloadCleanCSV()">Download clean only</button>
+      <div class="download-top">
+        <button class="btn-secondary" onclick="downloadCSV()">Download all results</button>
+        <button class="btn-secondary" onclick="downloadCleanCSV()">Download clean only</button>
+      </div>
+      <button class="btn-secondary highlight" onclick="downloadCleanAndReviewCSV()">
+        Download clean + review results
+      </button>
     </div>
+
     <div class="upgrade-box" id="upgrade-box">
       <h3>Your list needs attention</h3>
       <p><strong id="remove-count"></strong> addresses should be removed — and more may need review. Clean your full list of up to 5,000 addresses and protect your next launch.</p>
@@ -209,6 +219,7 @@ const ABSTRACT_URL = "https://emailreputation.abstractapi.com/v1/";
 const LEAD_URL     = "https://script.google.com/macros/s/AKfycbyFZQzzFBUdAWiMjHlOdpTfbPN5APEuR0_LcLUnumZVdrOtoJ5OoogpeqV-bRIupH22/exec";
 const GUMROAD      = "https://scaleupsalesfunnels.gumroad.com/l/launchready-pro-5000";
 const FREE_LIMIT   = 100;
+const OWNER_EMAILS = ["contact@scaleupsalesfunnels.com", "scaleupsalesfunnel@gmail.com"];
 
 let lastResults   = [];
 let originalRows  = [];
@@ -218,29 +229,31 @@ let pendingType   = "";
 let sessionEmail  = localStorage.getItem('lr_email') || "";
 let sessionUsage  = parseInt(localStorage.getItem('lr_usage') || '0');
 
-// ── COMBINED VERDICT LOGIC ──
+function isOwner(email) {
+  return OWNER_EMAILS.includes((email || "").toLowerCase().trim());
+}
+
 function getCombinedVerdict(apiResult, abstractResult) {
-  const score      = parseInt(apiResult.score || 0);
-  const apiStatus  = (apiResult.status || "").toUpperCase();
+  const score       = parseInt(apiResult.score || 0);
+  const apiStatus   = (apiResult.status || "").toUpperCase();
   const delivStatus = abstractResult ? (abstractResult.email_deliverability?.status || "unknown") : "unknown";
-  const isDeliverable  = delivStatus === "deliverable";
+  const isDeliverable   = delivStatus === "deliverable";
   const isUndeliverable = delivStatus === "undeliverable";
 
   if (apiStatus === "SAFE" && score >= 70) {
-    if (isDeliverable)    return { label: "Clean",   cls: "clean",   guidance: "Safe to import — mailbox confirmed active" };
-    if (isUndeliverable)  return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
-    return                       { label: "Review",  cls: "review",  guidance: "Likely fine — SMTP inconclusive, monitor bounces" };
+    if (isDeliverable)   return { label: "Clean",   cls: "clean",   guidance: "Safe to import — mailbox confirmed active" };
+    if (isUndeliverable) return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
+    return                      { label: "Review",  cls: "review",  guidance: "Likely fine — SMTP inconclusive, monitor bounces" };
   }
   if (apiStatus === "RISKY" || (score >= 40 && score < 70)) {
-    if (isDeliverable)    return { label: "Review",  cls: "review",  guidance: "Mailbox confirmed real — keep but watch bounce rate" };
-    if (isUndeliverable)  return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
-    return                       { label: "Caution", cls: "caution", guidance: "Risk signals present — send carefully, remove if it bounces" };
+    if (isDeliverable)   return { label: "Review",  cls: "review",  guidance: "Mailbox confirmed real — keep but watch bounce rate" };
+    if (isUndeliverable) return { label: "Remove",  cls: "remove",  guidance: "Will bounce — remove from your list" };
+    return                      { label: "Caution", cls: "caution", guidance: "Risk signals present — send carefully, remove if it bounces" };
   }
-  if (isDeliverable)      return { label: "Caution", cls: "caution", guidance: "Mailbox exists but high risk signals — proceed with caution" };
-  return                         { label: "Remove",  cls: "remove",  guidance: "High risk and unconfirmed — remove from your list" };
+  if (isDeliverable)     return { label: "Caution", cls: "caution", guidance: "Mailbox exists but high risk signals — proceed with caution" };
+  return                        { label: "Remove",  cls: "remove",  guidance: "High risk and unconfirmed — remove from your list" };
 }
 
-// ── ABSTRACT API CHECK ──
 async function checkAbstract(email) {
   try {
     const url = `${ABSTRACT_URL}?api_key=${ABSTRACT_KEY}&email=${encodeURIComponent(email)}`;
@@ -286,7 +299,9 @@ function closeGate() {
 function startSingle() {
   const email = document.getElementById('email').value.trim();
   if (!email) { document.getElementById('status-single').textContent = 'Please enter an email address.'; return; }
-  if (sessionUsage >= FREE_LIMIT) { document.getElementById('status-single').textContent = 'Free limit reached. Upgrade to Pro to check more emails.'; return; }
+  if (!isOwner(sessionEmail) && sessionUsage >= FREE_LIMIT) {
+    document.getElementById('status-single').textContent = 'Free limit reached. Upgrade to Pro to check more emails.'; return;
+  }
   pendingEmails = [{ email, row: { Email: email } }];
   openGate('single');
 }
@@ -295,7 +310,9 @@ function startBulk() {
   const file   = document.getElementById('file').files[0];
   const status = document.getElementById('status-bulk');
   if (!file) { status.textContent = 'Please select a file first.'; return; }
-  if (sessionUsage >= FREE_LIMIT) { status.textContent = 'Free limit reached. Upgrade to Pro to check more emails.'; return; }
+  if (!isOwner(sessionEmail) && sessionUsage >= FREE_LIMIT) {
+    status.textContent = 'Free limit reached. Upgrade to Pro to check more emails.'; return;
+  }
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
@@ -352,17 +369,30 @@ async function handleGate() {
   btn.textContent = 'Checking…';
 
   try {
+    if (isOwner(userEmail)) {
+      sessionEmail = userEmail;
+      sessionUsage = 0;
+      localStorage.setItem('lr_email', sessionEmail);
+      localStorage.setItem('lr_usage', '0');
+      closeGate();
+      await runVerification(pendingEmails, pendingType, userEmail, true);
+      btn.disabled = false; btn.textContent = 'Continue →';
+      return;
+    }
+
     const serverCount = await checkUsageRemote(userEmail);
     if (serverCount >= FREE_LIMIT) {
       errEl.innerHTML = `You've used all 100 free checks with this email. <a href="${GUMROAD}" target="_blank" style="color:#2563eb;font-weight:600">Get Pro for $27 →</a>`;
       btn.disabled = false; btn.textContent = 'Continue →'; return;
     }
+
     sessionEmail = userEmail;
     sessionUsage = serverCount;
     localStorage.setItem('lr_email', sessionEmail);
     localStorage.setItem('lr_usage', sessionUsage);
     closeGate();
-    await runVerification(pendingEmails, pendingType, userEmail);
+    await runVerification(pendingEmails, pendingType, userEmail, false);
+
   } catch(err) {
     errEl.textContent = 'Something went wrong. Please try again.';
   }
@@ -371,14 +401,14 @@ async function handleGate() {
   btn.textContent = 'Continue →';
 }
 
-async function runVerification(emails, type, userEmail) {
+async function runVerification(emails, type, userEmail, ownerBypass) {
   const status    = document.getElementById(type === 'single' ? 'status-single' : 'status-bulk');
   const btn       = document.getElementById(type === 'single' ? 'btn-single' : 'btn-bulk');
-  const remaining = FREE_LIMIT - sessionUsage;
+  const remaining = ownerBypass ? emails.length : (FREE_LIMIT - sessionUsage);
   const capped    = emails.slice(0, remaining);
 
   btn.disabled = true;
-  if (type === 'bulk' && capped.length < emails.length) {
+  if (!ownerBypass && type === 'bulk' && capped.length < emails.length) {
     status.textContent = `Free plan: checking first ${capped.length} of ${emails.length} emails. Upgrade for the full list.`;
   }
 
@@ -391,22 +421,20 @@ async function runVerification(emails, type, userEmail) {
         checkAbstract(capped[i].email)
       ]);
       const verdict = getCombinedVerdict(apiRes, abstractRes);
-      results.push({
-        email:    capped[i].email,
-        verdict,
-        score:    apiRes.score || 0,
-        row:      capped[i].row
-      });
+      results.push({ email: capped[i].email, verdict, score: apiRes.score || 0, row: capped[i].row });
     } catch(e) {
       results.push({ email: capped[i].email, verdict: { label: 'Caution', cls: 'caution', guidance: 'Could not fully verify — proceed carefully' }, score: 0, row: capped[i].row });
     }
     await new Promise(r => setTimeout(r, 300));
   }
 
-  recordUsageRemote(userEmail, type, capped.map(e => e.email).join(', '), capped.length);
-  sessionUsage += capped.length;
-  localStorage.setItem('lr_usage', sessionUsage);
-  renderCounter();
+  if (!ownerBypass) {
+    recordUsageRemote(userEmail, type, capped.map(e => e.email).join(', '), capped.length);
+    sessionUsage += capped.length;
+    localStorage.setItem('lr_usage', sessionUsage);
+    renderCounter();
+  }
+
   status.textContent = '';
   btn.disabled = false;
   displayTable(results);
@@ -448,22 +476,32 @@ function downloadCSV() {
   lastResults.forEach(r => {
     csv += `"${r.email}","${r.verdict.label}","${r.verdict.guidance}",${r.score}\n`;
   });
-  triggerDownload(csv, 'verified_emails.csv');
+  triggerDownload(csv, 'all_results.csv');
 }
 
 function downloadCleanCSV() {
   if (!lastResults.length) return;
-  const cleanRows = lastResults.filter(r => r.verdict.cls === 'clean' || r.verdict.cls === 'review').map(r => r.row);
-  if (!cleanRows.length) { alert('No Clean or Review emails found in your results.'); return; }
-  let csv = headers.length ? headers.join(',') + '\n' : 'Email\n';
-  cleanRows.forEach(row => {
-    if (headers.length) {
-      csv += headers.map(h => `"${row[h] || ''}"`).join(',') + '\n';
-    } else {
-      csv += `"${row.Email || ''}"\n`;
-    }
-  });
-  triggerDownload(csv, 'clean_list.csv');
+  const rows = lastResults.filter(r => r.verdict.cls === 'clean').map(r => r.row);
+  if (!rows.length) { alert('No Clean emails found in your results.'); return; }
+  triggerDownload(buildCSV(rows), 'clean_only.csv');
+}
+
+function downloadCleanAndReviewCSV() {
+  if (!lastResults.length) return;
+  const rows = lastResults.filter(r => r.verdict.cls === 'clean' || r.verdict.cls === 'review').map(r => r.row);
+  if (!rows.length) { alert('No Clean or Review emails found in your results.'); return; }
+  triggerDownload(buildCSV(rows), 'clean_and_review.csv');
+}
+
+function buildCSV(rows) {
+  if (headers.length) {
+    let csv = headers.join(',') + '\n';
+    rows.forEach(row => { csv += headers.map(h => `"${row[h] || ''}"`).join(',') + '\n'; });
+    return csv;
+  }
+  let csv = 'Email\n';
+  rows.forEach(row => { csv += `"${row.Email || ''}"\n`; });
+  return csv;
 }
 
 function triggerDownload(content, filename) {
